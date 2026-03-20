@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'dart:math';
 
 class CalculatorScreen extends StatefulWidget {
   @override
@@ -7,6 +8,9 @@ class CalculatorScreen extends StatefulWidget {
 
 class _CalculatorScreenState extends State<CalculatorScreen> {
 
+  double firstNumber = 0;
+  String operator = "";
+  bool isNewInput = false;
   String display = "0";
   int selectedIndex = 0;
 
@@ -24,15 +28,84 @@ void backspace() {
 
 void buttonPressed(String value) {
   setState(() {
-
-    if (display == "0") {
-      display = value;
-    } else {
-      display = display + value;
-    }
-
     if (value == "C") {
       display = "0";
+      firstNumber = 0;
+      operator = "";
+      return;
+    }
+
+    if (RegExp(r'^[0-9.]$').hasMatch(value)) {
+      if (isNewInput) {
+        display = value;
+        isNewInput = false;
+      } else {
+        display = display == "0" ? value : display + value;
+      }
+      return;
+    }
+
+    if (["+", "-", "×", "÷"].contains(value)) {
+      firstNumber = double.parse(display);
+      operator = value;
+      isNewInput = true;
+      return;
+    }
+
+    if (value == "x²") {
+      double num = double.parse(display);
+      display = (num * num).toString();
+      return;
+    }
+
+    if (value == "1/x") {
+      double num = double.parse(display);
+      display = (1 / num).toString();
+      return;
+    }
+
+    if (value == "√x") {
+      double num = double.parse(display);
+      display = (num >= 0)
+        ? sqrt(num).toString()
+        : "Error";
+      return;
+    }
+
+    if (value == "+/-") {
+      if (display.startsWith("-")) {
+        display = display.substring(1);
+      } else {
+        display = "-$display";
+      }
+      return;
+    }
+
+    if (value == "=") {
+      double secondNumber = double.parse(display);
+      double result = 0;
+
+      switch (operator) {
+        case "+":
+          result = firstNumber + secondNumber;
+          break;
+        case "-":
+          result = firstNumber - secondNumber;
+          break;
+        case "×":
+          result = firstNumber * secondNumber;
+          break;
+        case "÷":
+          result = secondNumber != 0
+              ? firstNumber / secondNumber
+              : 0;
+          break;
+      }
+
+      display = result.toString();
+      operator = "";
+      isNewInput = true;
+      return;
     }
 
   });
